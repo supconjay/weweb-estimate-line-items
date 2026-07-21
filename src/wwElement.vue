@@ -267,7 +267,16 @@ export default {
       return m;
     },
     filterableColumns() { return this.visibleColumns.filter((c) => c.filterable); },
-    addColumns() { return this.resolvedColumns.filter((c) => this.isAddable(c)); },
+    addColumns() {
+      // Preserve grid order by default; `addOrder` on a column overrides its
+      // position in the add form only (columns without it keep grid order).
+      const order = {};
+      this.resolvedColumns.forEach((c, i) => { order[c.key] = i; });
+      return this.resolvedColumns
+        .filter((c) => this.isAddable(c))
+        .slice()
+        .sort((a, b) => (a.addOrder != null ? a.addOrder : order[a.key]) - (b.addOrder != null ? b.addOrder : order[b.key]));
+    },
     canReorder() { return this.content.reorderable !== false; },
     pinLeft() { return this.content.pinFirstColumn !== false; },
     footColspan() { return this.visibleColumns.length + (this.content.showRowAction ? 1 : 0) + (this.canReorder ? 1 : 0); },
@@ -437,6 +446,8 @@ export default {
         derive: Array.isArray(c.derive) && c.derive.length ? c.derive : null,
         picker: c.picker && typeof c.picker === "object" ? c.picker : null,
         addDefault: c.addDefault,
+        // Optional add-form ordering override (grid order is unchanged).
+        addOrder: c.addOrder != null && c.addOrder !== "" ? Number(c.addOrder) : null,
       };
     },
     colOptions(col) {

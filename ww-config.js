@@ -64,6 +64,7 @@ export default {
     //   multiline (bool)   edit in an auto-growing textarea (new lines with Enter)
     //   editable / addable false to lock a column from inline edit / the add form
     //   filterable / sortable / hidden / total   booleans
+    //   addOrder (number)  position on the ADD FORM only (grid order unchanged)
     //   width (px) · align (auto|left|center|right) · prefix · suffix · decimals
     //
     //   type "attachments" renders small thumbnail icons (image previews, or a
@@ -101,7 +102,7 @@ export default {
         // Vendor — pick from the "vendors" dropdown on the add form (bind the
         // "vendors" list under Option sources). Stores the record id; the grid
         // shows the matching Name. Read-only inline in the grid.
-        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: true, optionsKey: "vendors", optionLabel: "Name", optionValue: "id", emitOnSelect: true },
+        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: true, optionsKey: "vendors", optionLabel: "Name", optionValue: "id", emitOnSelect: true, addOrder: 999 },
         { key: "Labor Cost", label: "Labor", type: "currency", total: true },
         { key: "Material Cost", label: "Material", type: "currency", total: true },
         { key: "margin", label: "Margin", type: "percent", scale: 100, editable: false },
