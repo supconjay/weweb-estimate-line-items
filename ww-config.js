@@ -72,10 +72,11 @@ export default {
     columns: {
       label: { en: "Columns (blank = auto)" }, type: "Array", bindable: true, section: "settings",
       defaultValue: [
-        // Task # is editable on estimates.
-        { key: "Task Number", label: "Task #", type: "number", width: 70 },
+        // Task # is editable inline, but not entered on the add form.
+        // Hidden for the "no task/location/note" LOB.
+        { key: "Task Number", label: "Task #", type: "number", width: 70, addable: false, hideForLob: ["f38a8ca9-206c-47d3-b5f5-a2b18978ca4a"] },
         { key: "Category", label: "Category", type: "text", optionsKey: "categories", optionLabel: "name", optionValue: "airtable_record_id", addable: true, emitOnSelect: true },
-        { key: "Name (from Locations)", label: "Location", type: "text", editable: false },
+        { key: "Name (from Locations)", label: "Location", type: "text", editable: false, hideForLob: ["f38a8ca9-206c-47d3-b5f5-a2b18978ca4a"] },
         {
           key: "Description", label: "Description", type: "text", multiline: true, width: 560,
           // In the ADD form, this field becomes a searchable price-guide picker.
@@ -92,7 +93,7 @@ export default {
           },
         },
         { key: "Quantity", label: "Qty", type: "number", width: 70, addDefault: 1 },
-        { key: "note", label: "Note", type: "text", multiline: true },
+        { key: "note", label: "Note", type: "text", multiline: true, hideForLob: ["f38a8ca9-206c-47d3-b5f5-a2b18978ca4a"] },
         // Unit Retail shows for ALL lines of business on the estimate grid.
         { key: "Unit Retail", label: "Unit Retail", type: "currency" },
         // Retail is COMPUTED (Qty × Unit Retail) — read-only in the grid and on the form.
@@ -150,7 +151,8 @@ export default {
     // Bind to the global variable / parent record field holding the LOB id.
     // A column with `showForLob: ["<id>"]` is visible ONLY for those LOBs;
     // a column with `hideForLob: ["<id>"]` is hidden for those LOBs.
-    // (The estimate grid ships with no LOB gating — every column shows by default.)
+    // Ships gated so LOB "f38a8ca9-206c-47d3-b5f5-a2b18978ca4a" hides Task #,
+    // Location, and Note. Bind this to the parent record's LOB id.
     lob: { label: { en: "Parent LOB id (bind)" }, type: "Text", defaultValue: "", bindable: true, section: "settings" },
 
     // ---- attachments ----
