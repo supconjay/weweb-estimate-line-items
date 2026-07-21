@@ -98,8 +98,10 @@ export default {
         { key: "Unit Retail", label: "Unit Retail", type: "currency" },
         // Retail is COMPUTED (Qty × Unit Retail) — read-only in the grid and on the form.
         { key: "Retail", label: "Retail", type: "currency", total: true, editable: false, addable: true, compute: { op: "product", keys: ["Quantity", "Unit Retail"] } },
-        // Vendor comes from the tracker — always visible, not entered manually.
-        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: false },
+        // Vendor — pick from the "vendors" dropdown on the add form (bind the
+        // "vendors" list under Option sources). Stores the record id; the grid
+        // shows the matching Name. Read-only inline in the grid.
+        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: true, optionsKey: "vendors", optionLabel: "Name", optionValue: "id", emitOnSelect: true },
         { key: "Labor Cost", label: "Labor", type: "currency", total: true },
         { key: "Material Cost", label: "Material", type: "currency", total: true },
         { key: "margin", label: "Margin", type: "percent", scale: 100, editable: false },
@@ -114,9 +116,15 @@ export default {
     // ---- dynamic dropdown sources ----
     // Each entry is { key, options } where `key` is referenced by a column's
     // `optionsKey` and `options` is an array (or collection) of option objects.
-    // Bind the options to your Supabase collection, e.g. one entry:
-    //   { key: "categories", options: collections['8ab54c0b-d993-430d-ba2e-58828b940f60']?.['data'] }
-    // Then a column uses: optionsKey:"categories", optionLabel:"name", optionValue:"airtable_record_id".
+    // Bind the options to your Supabase/Airtable collections. Bind the WHOLE
+    // array so both lists resolve, e.g.:
+    //   [
+    //     { key: "categories", options: collections['8ab54c0b-...']?.['data'] },
+    //     { key: "vendors",    options: collections['<vendors-collection-id>']?.['data'] },
+    //   ]
+    // A column then references a list via optionsKey (+ optionLabel / optionValue):
+    //   categories → optionsKey:"categories", optionLabel:"name",  optionValue:"airtable_record_id"
+    //   vendors    → optionsKey:"vendors",    optionLabel:"Name",  optionValue:"id"
     optionSources: {
       label: { en: "Option sources (bind)" }, type: "Array", bindable: true, section: "settings",
       defaultValue: [
@@ -127,6 +135,15 @@ export default {
             { name: "Appliances", airtable_record_id: "recGDc38vE0tY4gL5" },
             { name: "Plumbing", airtable_record_id: "recPlumbing0001" },
             { name: "Electrical", airtable_record_id: "recElectrical01" },
+          ],
+        },
+        {
+          key: "vendors",
+          // Bind this to your vendors collection — records shaped { Name, id }.
+          options: [
+            { Name: "Segovia Tree Service LLC", id: "recoMczBM47u5gibo" },
+            { Name: "A Christian Construction LLC", id: "recRgYcaOiriFPxry" },
+            { Name: "A Class Landscape LLC", id: "recAClassLandscape01" },
           ],
         },
       ],
