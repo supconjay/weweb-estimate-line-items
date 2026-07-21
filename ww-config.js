@@ -101,9 +101,9 @@ export default {
         { key: "Labor Cost", label: "Labor", type: "currency", total: true },
         { key: "Material Cost", label: "Material", type: "currency", total: true },
         { key: "margin", label: "Margin", type: "percent", scale: 100, editable: false },
-        // Boolean flag — toggle inline by clicking the cell.
-        { key: "hide_from_estimate", label: "Hide from Estimate", type: "boolean", width: 130 },
         { key: "Client Approved", label: "Approved", type: "boolean", addable: false },
+        // Boolean flag — toggle inline by clicking the cell. Not on the add form.
+        { key: "hide_from_estimate", label: "Hide from Estimate", type: "boolean", width: 130, addable: false },
         // Attachment thumbnails (read-only) — capped by "Max attachment thumbnails".
         { key: "attachments", label: "Attachments", type: "attachments", editable: false, addable: false, sortable: false, filterable: false },
       ],
