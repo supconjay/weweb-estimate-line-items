@@ -3,6 +3,7 @@ export default {
   triggerEvents: [
     { name: "cellChange", label: { en: "On cell value changed" }, event: { rowIndex: 0, key: "", value: "", row: {}, rows: [] } },
     { name: "addRow", label: { en: "On add row" }, event: { row: {} } },
+    { name: "addInvalid", label: { en: "On add blocked (required missing)" }, event: { missing: [] } },
     { name: "addNew", label: { en: "On “Add New” click" }, event: {} },
     { name: "buildWithAi", label: { en: "On “Build with AI” click" }, event: {} },
     { name: "attachmentClick", label: { en: "On attachment thumbnail click" }, event: { index: 0, key: "", url: "", name: "", attachment: {}, attachments: [], row: {} } },
@@ -63,6 +64,7 @@ export default {
     //   scale (number)     multiply before display — margin stored as 1.13 → scale 100 → "113%"
     //   multiline (bool)   edit in an auto-growing textarea (new lines with Enter)
     //   editable / addable false to lock a column from inline edit / the add form
+    //   required (bool)    add form won't submit until this field has a value
     //   filterable / sortable / hidden / total   booleans
     //   addOrder (number)  position on the ADD FORM only (grid order unchanged)
     //   width (px) · align (auto|left|center|right) · prefix · suffix · decimals
@@ -96,7 +98,8 @@ export default {
         { key: "Quantity", label: "Qty", type: "number", width: 70, addDefault: 1 },
         { key: "note", label: "Note", type: "text", multiline: true, hideForLob: ["f38a8ca9-206c-47d3-b5f5-a2b18978ca4a"] },
         // Unit Retail shows for ALL lines of business on the estimate grid.
-        { key: "Unit Retail", label: "Unit Retail", type: "currency" },
+        // Required on the add form (row can't be added without it).
+        { key: "Unit Retail", label: "Unit Retail", type: "currency", required: true },
         // Retail is COMPUTED (Qty × Unit Retail) — read-only in the grid and on the form.
         { key: "Retail", label: "Retail", type: "currency", total: true, editable: false, addable: true, compute: { op: "product", keys: ["Quantity", "Unit Retail"] } },
         // Vendor — dropdown on the add form. Bind your vendors collection to the

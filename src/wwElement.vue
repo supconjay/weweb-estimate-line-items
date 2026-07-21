@@ -140,8 +140,8 @@
       <div v-if="content.showAddForm !== false" class="pp-addrow">
         <div class="pp-addrow__head"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('plus')"></path></svg><span>{{ content.addFormTitle || 'Add a row' }}</span></div>
         <div class="pp-addrow__grid">
-          <label v-for="col in addColumns" :key="col.key" class="pp-fieldgroup">
-            <span>{{ col.label }}</span>
+          <label v-for="col in addColumns" :key="col.key" class="pp-fieldgroup" :class="{ 'pp-fieldgroup--error': addErrors[col.key] }">
+            <span>{{ col.label }}<span v-if="col.required" class="pp-req" aria-hidden="true">*</span></span>
             <div v-if="col.compute" class="pp-input pp-input--readonly">{{ addComputedDisplay(col) }}</div>
             <div v-else-if="col.picker" class="pp-picker">
               <textarea class="pp-input pp-textarea pp-picker__input" v-model="newRow[col.key]" rows="1" autocomplete="off"
@@ -163,6 +163,7 @@
             <label v-else-if="col.type === 'boolean'" class="pp-checkwrap"><input type="checkbox" v-model="newRow[col.key]" /> <span>{{ truthyBool(newRow[col.key]) ? (content.boolTrue || 'Yes') : (content.boolFalse || 'No') }}</span></label>
             <textarea v-else-if="col.multiline" class="pp-input pp-textarea" v-model="newRow[col.key]" rows="2" @input="autoGrow" :placeholder="col.label"></textarea>
             <input v-else class="pp-input" :type="isNumericType(col.type) ? 'number' : 'text'" v-model="newRow[col.key]" :placeholder="col.label" />
+            <span v-if="addErrors[col.key]" class="pp-fielderr">{{ col.label }} is required</span>
           </label>
           <div class="pp-fieldgroup pp-addrow__btnwrap">
             <button class="pp-btn pp-btn--primary pp-addrow__btn" type="button" @click="addRow"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('plus')"></path></svg> {{ content.addLabel || 'Add Item' }}</button>
@@ -218,6 +219,7 @@ export default {
       editing: null,
       editValue: "",
       newRow: {},
+      addErrors: {},
       pickerOpenKey: null,
       searchQuery: "",
       dragFrom: null,
@@ -246,6 +248,16 @@ export default {
     "content.columns"() { this.initHidden(); },
     "content.lob"() { this.initHidden(); },
     filteredCount() { if (this.page > this.pageCount) this.page = this.pageCount; },
+    newRow: {
+      deep: true,
+      handler() {
+        const keys = Object.keys(this.addErrors);
+        if (!keys.length) return;
+        const next = {};
+        keys.forEach((k) => { if (this.isEmpty(this.newRow[k])) next[k] = true; });
+        if (Object.keys(next).length !== keys.length) this.addErrors = next;
+      },
+    },
   },
   computed: {
     totalCount() { return this.localRows.length; },
@@ -425,6 +437,7 @@ export default {
         editable: c.editable === true ? true : (c.editable === false ? false : null),
         addable: c.addable === true ? true : (c.addable === false ? false : null),
         multiline: c.multiline === true,
+        required: c.required === true,
         filterable: c.filterable !== false,
         sortable: c.sortable !== false,
         hidden: c.hidden === true,
@@ -804,14 +817,39 @@ export default {
       this.page = 1;
     },
     addRow() {
+      // Validate required fields (e.g. Unit Retail) before adding.
+      const missing = this.addColumns.filter((col) => col.required && this.isEmpty(this.newRow[col.key]));
+      if (missing.length) {
+        const errs = {};
+        missing.forEach((c) => { errs[c.key] = true; });
+        this.addErrors = errs;
+        this.$emit("trigger-event", { name: "addInvalid", event: { missing: missing.map((c) => c.key) } });
+        return;
+      }
+      this.addErrors = {};
       const row = {};
       this.addColumns.forEach((col) => {
         let v = this.newRow[col.key];
-        if (v != null && v !== "" && this.isNumericType(col.type)) { const n = Number(v); if (!isNaN(n)) v = n; }
-        row[col.key] = v == null ? "" : v;
+        if (this.isNumericType(col.type)) {
+          // Omit empty / non-numeric numbers entirely — Airtable rejects "" for
+          // number fields, so the key should simply not be sent.
+          if (v == null || v === "") return;
+          const n = Number(v);
+          if (isNaN(n)) return;
+          v = n;
+        } else if (v == null) {
+          v = "";
+        }
+        row[col.key] = v;
       });
-      // Fill computed columns (e.g. Retail = Qty × Unit Retail) from the assembled row.
-      this.resolvedColumns.forEach((col) => { if (col.compute) row[col.key] = this.computeValue(col, row); });
+      // Fill computed columns (e.g. Retail = Qty × Unit Retail) from the assembled
+      // row. Skip a computed number that comes out non-finite (missing inputs).
+      this.resolvedColumns.forEach((col) => {
+        if (!col.compute) return;
+        const val = this.computeValue(col, row);
+        if (this.isNumericType(col.type) && (val == null || val === "" || (typeof val === "number" && !isFinite(val)))) return;
+        row[col.key] = val;
+      });
       this.localRows.push(row);
       this.resetNewRow();
       this.$emit("trigger-event", { name: "addRow", event: { row } });
@@ -955,6 +993,11 @@ export default {
 /* fields */
 .pp-fieldgroup { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pp-fieldgroup > span { font-size: 12px; font-weight: 700; color: var(--text); }
+.pp-req { color: var(--danger); margin-left: 2px; }
+.pp-fielderr { font-size: 11px; font-weight: 600; color: var(--danger); }
+.pp-fieldgroup--error > span { color: var(--danger); }
+.pp-fieldgroup--error .pp-input { border-color: var(--danger); }
+.pp-fieldgroup--error .pp-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent); }
 .pp-input { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13.5px; font-family: inherit; outline: none; transition: border-color .15s, box-shadow .15s; }
 .pp-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
 .pp-input--sm { width: auto; padding: 6px 9px; font-size: 12.5px; }
