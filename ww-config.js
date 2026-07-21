@@ -4,6 +4,7 @@ export default {
     { name: "cellChange", label: { en: "On cell value changed" }, event: { rowIndex: 0, key: "", value: "", row: {}, rows: [] } },
     { name: "addRow", label: { en: "On add row" }, event: { row: {} } },
     { name: "addNew", label: { en: "On “Add New” click" }, event: {} },
+    { name: "buildWithAi", label: { en: "On “Build with AI” click" }, event: {} },
     { name: "attachmentClick", label: { en: "On attachment thumbnail click" }, event: { index: 0, key: "", url: "", name: "", attachment: {}, attachments: [], row: {} } },
     { name: "view", label: { en: "On row action (view)" }, event: { index: 0, row: {} } },
     { name: "sortChange", label: { en: "On sort changed" }, event: { key: "", dir: "" } },
@@ -190,11 +191,17 @@ export default {
     addFormTitle: { label: { en: "Add-form title" }, type: "Text", defaultValue: "Add a row", bindable: true },
     addLabel: { label: { en: "Add button label" }, type: "Text", defaultValue: "Add Item", bindable: true },
 
-    // ---- "Add New" button (header) ----
-    // Optional button in the header — use it when the inline add form is hidden
-    // and a workflow (e.g. opening a popup) handles adding. Fires "addNew".
+    // ---- header buttons ----
+    // Count badge (top-right). Turn off to match a buttons-only header.
+    showCount: { label: { en: "Show count badge" }, type: "OnOff", defaultValue: true, bindable: true },
+    // "Add New" button — use it when the inline add form is hidden and a workflow
+    // (e.g. opening a popup) handles adding. Fires "addNew".
     showAddNew: { label: { en: "Show “Add New” button" }, type: "OnOff", defaultValue: false, bindable: true },
     addNewLabel: { label: { en: "“Add New” label" }, type: "Text", defaultValue: "Add New", bindable: true },
+    // "Build with AI" button — outlined, sparkle icon. Fires "buildWithAi" so a
+    // workflow can kick off AI-assisted line-item generation.
+    showBuildAi: { label: { en: "Show “Build with AI” button" }, type: "OnOff", defaultValue: false, bindable: true },
+    buildAiLabel: { label: { en: "“Build with AI” label" }, type: "Text", defaultValue: "Build with AI", bindable: true },
 
     // ---- misc ----
     emptyText: { label: { en: "Empty text" }, type: "Text", defaultValue: "No rows", bindable: true },

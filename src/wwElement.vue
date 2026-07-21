@@ -8,7 +8,8 @@
           <p v-if="content.subtitle" class="pp-card__sub">{{ content.subtitle }}</p>
         </div>
         <div class="pp-card__headright">
-          <span class="pp-badge pp-badge--info"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('list')"></path></svg> {{ totalCount }} {{ content.itemsLabel || 'Items' }}</span>
+          <span v-if="content.showCount !== false" class="pp-badge pp-badge--info"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('list')"></path></svg> {{ totalCount }} {{ content.itemsLabel || 'Items' }}</span>
+          <button v-if="content.showBuildAi === true" class="pp-btn pp-btn--ai" type="button" @click="emitBuildAi"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('sparkles')"></path></svg> {{ content.buildAiLabel || 'Build with AI' }}</button>
           <button v-if="showAddNew" class="pp-btn pp-btn--primary pp-btn--addnew" type="button" @click="emitAddNew"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('plus')"></path></svg> {{ content.addNewLabel || 'Add New' }}</button>
         </div>
       </div>
@@ -191,6 +192,7 @@ const ICONS = {
   grip: "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01",
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35",
   file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6",
+  sparkles: "M9 3l1.6 4.4L15 9l-4.4 1.6L9 15l-1.6-4.4L3 9l4.4-1.6L9 3zM18 13l.7 1.9L21 16l-2.3.7L18 19l-.7-2.3L15 16l2.3-.7L18 13z",
 };
 
 const IMG_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic)(\?|#|$)/i;
@@ -796,6 +798,7 @@ export default {
     },
     emitView(r) { this.$emit("trigger-event", { name: "view", event: { index: r._i, row: r.data } }); },
     emitAddNew() { this.$emit("trigger-event", { name: "addNew", event: {} }); },
+    emitBuildAi() { this.$emit("trigger-event", { name: "buildWithAi", event: {} }); },
     // ---- attachment (thumbnail) column ----
     // Normalize an attachment field into [{ url, name, thumb, type }]. Handles an
     // Airtable attachment array ({ url, filename, thumbnails, type }), plain URL
@@ -895,6 +898,9 @@ export default {
 .pp-card__sub { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
 .pp-card__headright { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pp-btn--addnew { padding: 8px 14px; }
+.pp-btn--ai { background: var(--surface); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: none; padding: 8px 14px; }
+.pp-btn--ai:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); filter: none; }
+.pp-btn--ai .pp-svg { color: var(--accent); }
 
 .pp-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .pp-badge .pp-svg { width: 14px; height: 14px; }
