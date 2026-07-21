@@ -433,6 +433,7 @@ export default {
         prefix: c.prefix || "",
         suffix: c.suffix || "",
         options: Array.isArray(c.options) && c.options.length ? c.options : null,
+        optionsProp: c.optionsProp || null,
         optionsKey: c.optionsKey || null,
         optionLabel: c.optionLabel || null,
         optionValue: c.optionValue || null,
@@ -451,7 +452,16 @@ export default {
       };
     },
     colOptions(col) {
-      let src = Array.isArray(col.options) && col.options.length ? col.options : null;
+      // 1) Dedicated top-level property (own bind field), e.g. optionsProp:"vendorOptions".
+      let src = null;
+      if (col.optionsProp) {
+        let op = this.content[col.optionsProp];
+        if (op && !Array.isArray(op) && Array.isArray(op.data)) op = op.data;
+        if (Array.isArray(op) && op.length) src = op;
+      }
+      // 2) Inline static options on the column.
+      if (!src) src = Array.isArray(col.options) && col.options.length ? col.options : null;
+      // 3) A named list inside the shared "Option sources" array.
       if (!src && col.optionsKey) {
         let os = this.content.optionSources;
         // Unwrap a bound collection object: { data: [...] } -> [...]
