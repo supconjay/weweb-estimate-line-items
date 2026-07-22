@@ -156,6 +156,17 @@
                 <div v-if="!filteredPickerItems(col).length" class="pp-picker__empty">{{ pickerEmptyText(col) }}</div>
               </div>
             </div>
+            <div v-else-if="isSearchableSelect(col)" class="pp-combo">
+              <input class="pp-input pp-combo__input" type="text" autocomplete="off"
+                :value="comboOpenKey === col.key ? comboQuery : selectedOptionLabel(col)"
+                :placeholder="col.searchPlaceholder || ('Search ' + String(col.label).toLowerCase())"
+                @focus="openCombo(col)" @input="onComboInput(col, $event)" @blur="closeComboSoon" @keydown.esc="closeCombo" />
+              <button v-if="!isEmpty(newRow[col.key])" type="button" class="pp-combo__clear" @mousedown.prevent="clearCombo(col)" aria-label="Clear"><svg class="pp-svg" v-bind="svgAttrs"><path :d="ic('x')"></path></svg></button>
+              <div v-if="comboOpenKey === col.key" class="pp-combo__menu">
+                <button v-for="opt in filteredComboOptions(col)" :key="String(opt.value)" type="button" class="pp-combo__item" :class="{ 'pp-combo__item--sel': String(opt.value) === String(newRow[col.key]) }" @mousedown.prevent="chooseCombo(col, opt)">{{ opt.label }}</button>
+                <div v-if="!filteredComboOptions(col).length" class="pp-combo__empty">No matches</div>
+              </div>
+            </div>
             <select v-else-if="optionsByKey[col.key] && optionsByKey[col.key].length" class="pp-input" v-model="newRow[col.key]" @change="onAddSelect(col)">
               <option value="">—</option>
               <option v-for="opt in optionsByKey[col.key]" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
@@ -220,6 +231,8 @@ export default {
       editValue: "",
       newRow: {},
       addErrors: {},
+      comboOpenKey: null,
+      comboQuery: "",
       pickerOpenKey: null,
       searchQuery: "",
       dragFrom: null,
@@ -438,6 +451,8 @@ export default {
         addable: c.addable === true ? true : (c.addable === false ? false : null),
         multiline: c.multiline === true,
         required: c.required === true,
+        searchable: c.searchable === true,
+        searchPlaceholder: c.searchPlaceholder || null,
         filterable: c.filterable !== false,
         sortable: c.sortable !== false,
         hidden: c.hidden === true,
@@ -771,6 +786,41 @@ export default {
       const v = this.newRow[col.key];
       const opt = (this.optionsByKey[col.key] || []).find((o) => o.value === v || String(o.value) === String(v));
       this.$emit("trigger-event", { name: "optionSelect", event: { key: col.key, value: v, label: opt ? opt.label : v, context: "add", rowIndex: -1, row: Object.assign({}, this.newRow) } });
+    },
+    // ---- searchable option dropdown (combobox) for the add form ----
+    isSearchableSelect(col) { return col.searchable && (this.optionsByKey[col.key] || []).length > 0; },
+    selectedOptionLabel(col) {
+      const v = this.newRow[col.key];
+      if (this.isEmpty(v)) return "";
+      const opt = (this.optionsByKey[col.key] || []).find((o) => o.value === v || String(o.value) === String(v));
+      return opt ? opt.label : String(v);
+    },
+    filteredComboOptions(col) {
+      const opts = this.optionsByKey[col.key] || [];
+      const q = String(this.comboQuery || "").trim().toLowerCase();
+      const list = q ? opts.filter((o) => String(o.label).toLowerCase().indexOf(q) !== -1) : opts;
+      return list.slice(0, 100);
+    },
+    openCombo(col) { this.comboOpenKey = col.key; this.comboQuery = ""; },
+    onComboInput(col, e) { this.comboOpenKey = col.key; this.comboQuery = e && e.target ? e.target.value : ""; },
+    closeCombo() { this.comboOpenKey = null; this.comboQuery = ""; },
+    closeComboSoon() { setTimeout(() => { this.comboOpenKey = null; this.comboQuery = ""; }, 120); },
+    chooseCombo(col, opt) {
+      const nr = Object.assign({}, this.newRow);
+      nr[col.key] = opt.value;
+      this.newRow = nr;
+      this.comboOpenKey = null;
+      this.comboQuery = "";
+      if (col.emitOnSelect) {
+        this.$emit("trigger-event", { name: "optionSelect", event: { key: col.key, value: opt.value, label: opt.label, context: "add", rowIndex: -1, row: Object.assign({}, nr) } });
+      }
+    },
+    clearCombo(col) {
+      const nr = Object.assign({}, this.newRow);
+      nr[col.key] = "";
+      this.newRow = nr;
+      this.comboQuery = "";
+      this.comboOpenKey = col.key;
     },
     cancelEdit() { this.editing = null; },
     toggleSort(col) {
@@ -1128,6 +1178,18 @@ export default {
 .pp-picker__label { flex: 1 1 auto; font-size: 13px; font-weight: 600; line-height: 1.35; }
 .pp-picker__hint { flex: none; font-size: 12.5px; font-weight: 700; color: var(--primary); white-space: nowrap; }
 .pp-picker__empty { padding: 12px 12px; font-size: 12.5px; color: var(--text-subtle); text-align: center; }
+
+/* searchable option dropdown (combobox) */
+.pp-combo { position: relative; }
+.pp-combo__input { padding-right: 34px; }
+.pp-combo__clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; width: 24px; height: 24px; border: none; background: none; border-radius: 6px; color: var(--text-subtle); cursor: pointer; }
+.pp-combo__clear:hover { background: var(--surface-2); color: var(--text); }
+.pp-combo__clear .pp-svg { width: 14px; height: 14px; }
+.pp-combo__menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30; max-height: 300px; overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 2px; }
+.pp-combo__item { display: block; width: 100%; text-align: left; padding: 8px 10px; border: none; background: none; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); }
+.pp-combo__item:hover { background: var(--surface-2); }
+.pp-combo__item--sel { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.pp-combo__empty { padding: 12px; font-size: 12.5px; color: var(--text-subtle); text-align: center; }
 
 /* density */
 .pp-density-compact .pp-grid thead th { padding: 7px 10px; }

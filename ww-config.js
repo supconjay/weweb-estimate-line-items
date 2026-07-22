@@ -65,6 +65,7 @@ export default {
     //   multiline (bool)   edit in an auto-growing textarea (new lines with Enter)
     //   editable / addable false to lock a column from inline edit / the add form
     //   required (bool)    add form won't submit until this field has a value
+    //   searchable (bool)  render the add-form dropdown as a searchable combobox
     //   filterable / sortable / hidden / total   booleans
     //   addOrder (number)  position on the ADD FORM only (grid order unchanged)
     //   width (px) · align (auto|left|center|right) · prefix · suffix · decimals
@@ -78,7 +79,7 @@ export default {
         // Task # is editable inline, but not entered on the add form.
         // Hidden for the "no task/location/note" LOB.
         { key: "Task Number", label: "Task #", type: "number", width: 70, addable: false, hideForLob: ["f38a8ca9-206c-47d3-b5f5-a2b18978ca4a"] },
-        { key: "Category", label: "Category", type: "text", optionsKey: "categories", optionLabel: "name", optionValue: "airtable_record_id", addable: true, emitOnSelect: true },
+        { key: "Category", label: "Category", type: "text", optionsKey: "categories", optionLabel: "name", optionValue: "airtable_record_id", addable: true, emitOnSelect: true, required: true },
         { key: "Name (from Locations)", label: "Location", type: "text", editable: false, hideForLob: ["f38a8ca9-206c-47d3-b5f5-a2b18978ca4a"] },
         {
           key: "Description", label: "Description", type: "text", multiline: true, width: 560,
@@ -105,7 +106,7 @@ export default {
         // Vendor — dropdown on the add form. Bind your vendors collection to the
         // dedicated "Vendor options (bind)" property below (records shaped
         // { Name, id }). Stores the record id; the grid shows the matching Name.
-        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: true, optionsProp: "vendorOptions", optionLabel: "Name", optionValue: "id", emitOnSelect: true, addOrder: 999 },
+        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: true, optionsProp: "vendorOptions", optionLabel: "Name", optionValue: "id", emitOnSelect: true, addOrder: 999, searchable: true },
         { key: "Labor Cost", label: "Labor", type: "currency", total: true },
         { key: "Material Cost", label: "Material", type: "currency", total: true },
         { key: "margin", label: "Margin", type: "percent", scale: 100, editable: false },
