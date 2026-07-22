@@ -31,9 +31,9 @@ export default {
           "Task Number": 1, Category: ["recMdPX9UQl8RW9mo"], Description: "Kitchen & Bathroom Repairs — remove and replace old grout and caulking from kitchen cabinets and both bathrooms.",
           "Name (from Locations)": ["Master Bath"], assignee_from_tracker: ["Sarat Painting and Renovation LLC"], note: "Client approved scope",
           Quantity: 1, "Unit Retail": 809.33, Retail: 809.33, "Labor Cost": 120, "Material Cost": 60, margin: 0.42, hide_from_estimate: false, "Client Approved": true,
-          attachments: [
-            { url: "https://picsum.photos/seed/estimate1/400/300", filename: "before-kitchen.jpg", type: "image/jpeg", thumbnails: { small: { url: "https://picsum.photos/seed/estimate1/64/64" } } },
-            { url: "https://picsum.photos/seed/estimate2/400/300", filename: "before-bath.jpg", type: "image/jpeg", thumbnails: { small: { url: "https://picsum.photos/seed/estimate2/64/64" } } },
+          "Before Photos": [
+            { id: "att1", url: "https://picsum.photos/seed/estimate1/400/300", filename: "before-kitchen.jpg", type: "image/jpeg", thumbnails: { small: { url: "https://picsum.photos/seed/estimate1/64/64" } } },
+            { id: "att2", url: "https://picsum.photos/seed/estimate2/400/300", filename: "before-bath.jpg", type: "image/jpeg", thumbnails: { small: { url: "https://picsum.photos/seed/estimate2/64/64" } } },
           ],
           id: "recEstimateExample1",
         },
@@ -41,8 +41,8 @@ export default {
           "Task Number": 2, Category: ["recGDc38vE0tY4gL5"], Description: "0301 - Install/Replace [white] refrigerator with icemaker incl. new water line",
           "Name (from Locations)": ["Kitchen"], assignee_from_tracker: ["HDN House Renovation Inc"], note: "",
           Quantity: 1, "Unit Retail": 1090, Retail: 1090, "Labor Cost": 0, "Material Cost": 915, margin: 0.16, hide_from_estimate: true, "Client Approved": false,
-          attachments: [
-            { url: "https://example.com/specs/fridge-spec.pdf", filename: "fridge-spec.pdf", type: "application/pdf" },
+          "Before Photos": [
+            { id: "att3", url: "https://example.com/specs/fridge-spec.pdf", filename: "fridge-spec.pdf", type: "application/pdf" },
           ],
           id: "recEstimateExample2",
         },
@@ -114,7 +114,8 @@ export default {
         // Boolean flag — toggle inline by clicking the cell. Not on the add form.
         { key: "hide_from_estimate", label: "Hide from Estimate", type: "boolean", width: 130, addable: false },
         // Attachment thumbnails (read-only) — capped by "Max attachment thumbnails".
-        { key: "attachments", label: "Attachments", type: "attachments", editable: false, addable: false, sortable: false, filterable: false },
+        // Bound to the Airtable "Before Photos" attachment field.
+        { key: "Before Photos", label: "Before Photos", type: "attachments", editable: false, addable: false, sortable: false, filterable: false },
       ],
     },
 
