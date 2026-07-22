@@ -453,6 +453,7 @@ export default {
         required: c.required === true,
         searchable: c.searchable === true,
         searchPlaceholder: c.searchPlaceholder || null,
+        displayKey: c.displayKey || null,
         filterable: c.filterable !== false,
         sortable: c.sortable !== false,
         hidden: c.hidden === true,
@@ -550,7 +551,15 @@ export default {
     cellValue(col, rowData) {
       if (col.derive) return this.deriveValue(col, rowData);
       if (col.compute) return this.computeValue(col, rowData);
-      return rowData ? rowData[col.key] : "";
+      if (!rowData) return "";
+      // displayKey: show a different field than the one edits/adds write to
+      // (e.g. Vendor displays `vendor_name` while the add form emits the id
+      // under `key`). Falls back to `key` when the display field is empty.
+      if (col.displayKey) {
+        const dv = rowData[col.displayKey];
+        if (!this.isEmpty(dv) && !(Array.isArray(dv) && !dv.length)) return dv;
+      }
+      return rowData[col.key];
     },
     // ---- add-form price-guide picker ----
     pickerSourceItems(col) {

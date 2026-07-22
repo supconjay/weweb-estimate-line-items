@@ -29,7 +29,7 @@ export default {
       defaultValue: [
         {
           "Task Number": 1, Category: ["recMdPX9UQl8RW9mo"], Description: "Kitchen & Bathroom Repairs — remove and replace old grout and caulking from kitchen cabinets and both bathrooms.",
-          "Name (from Locations)": ["Master Bath"], assignee_from_tracker: ["Sarat Painting and Renovation LLC"], note: "Client approved scope",
+          "Name (from Locations)": ["Master Bath"], assignee_from_tracker: ["recVendorExample1"], vendor_name: ["Sarat Painting and Renovation LLC"], note: "Client approved scope",
           Quantity: 1, "Unit Retail": 809.33, Retail: 809.33, "Labor Cost": 120, "Material Cost": 60, margin: 0.42, hide_from_estimate: false, "Client Approved": true,
           "Before Photos": [
             { id: "att1", url: "https://picsum.photos/seed/estimate1/400/300", filename: "before-kitchen.jpg", type: "image/jpeg", thumbnails: { small: { url: "https://picsum.photos/seed/estimate1/64/64" } } },
@@ -39,7 +39,7 @@ export default {
         },
         {
           "Task Number": 2, Category: ["recGDc38vE0tY4gL5"], Description: "0301 - Install/Replace [white] refrigerator with icemaker incl. new water line",
-          "Name (from Locations)": ["Kitchen"], assignee_from_tracker: ["HDN House Renovation Inc"], note: "",
+          "Name (from Locations)": ["Kitchen"], assignee_from_tracker: ["recVendorExample2"], vendor_name: ["HDN House Renovation Inc"], note: "",
           Quantity: 1, "Unit Retail": 1090, Retail: 1090, "Labor Cost": 0, "Material Cost": 915, margin: 0.16, hide_from_estimate: true, "Client Approved": false,
           "Before Photos": [
             { id: "att3", url: "https://example.com/specs/fridge-spec.pdf", filename: "fridge-spec.pdf", type: "application/pdf" },
@@ -106,7 +106,9 @@ export default {
         // Vendor — dropdown on the add form. Bind your vendors collection to the
         // dedicated "Vendor options (bind)" property below (records shaped
         // { Name, id }). Stores the record id; the grid shows the matching Name.
-        { key: "assignee_from_tracker", label: "Vendor", type: "text", editable: false, addable: true, optionsProp: "vendorOptions", optionLabel: "Name", optionValue: "id", emitOnSelect: true, addOrder: 999, searchable: true },
+        // Grid cell displays `vendor_name` from the row (displayKey); the add
+        // form still emits the selected vendor id under `assignee_from_tracker`.
+        { key: "assignee_from_tracker", label: "Vendor", type: "text", displayKey: "vendor_name", editable: false, addable: true, optionsProp: "vendorOptions", optionLabel: "Name", optionValue: "id", emitOnSelect: true, addOrder: 999, searchable: true },
         { key: "Labor Cost", label: "Labor", type: "currency", total: true },
         { key: "Material Cost", label: "Material", type: "currency", total: true },
         { key: "margin", label: "Margin", type: "percent", scale: 100, editable: false },
